@@ -245,7 +245,7 @@ const PDF_GARANTIES = "https://pragaassurances.github.io/notices-et-simulateurs/
     <div class="print-header">
       <div class="ph-logo">PRAGA Assurances</div>
       <div class="ph-sub">Association loi 1901</div>
-      <div class="ph-title">Simulation de cotisations — Agent Général</div>
+      <div class="ph-title">Simulation de cotisations Agent Général</div>
       <div class="ph-date" id="printDate"></div>
       <div class="ph-recap" id="printRecap"></div>
     </div>
@@ -292,9 +292,9 @@ const PDF_GARANTIES = "https://pragaassurances.github.io/notices-et-simulateurs/
     <p class="mention-nc" id="mentionNC">Simulation indicative et non contractuelle, établie à partir des informations saisies.</p>
 
     <div class="print-footer-note">
-      Simulation établie le <span id="printDateFooter"></span> — Cotisations TTC en euros, calculées sur les commissions et rémunérations brutes déclarées.<br>
+      Simulation établie le <span id="printDateFooter"></span>. Cotisations TTC en euros, calculées sur les commissions et rémunérations brutes déclarées.<br>
       Sous réserve de modification du barème, du plafond RCO et de la cotisation plancher.<br>
-      PRAGA Assurances — Association loi 1901 — praga-assurances.fr
+      PRAGA Assurances · Association loi 1901 · praga-assurances.fr
     </div>
 
     <!-- BOUTONS D'ACTION -->
@@ -325,9 +325,9 @@ const PDF_GARANTIES = "https://pragaassurances.github.io/notices-et-simulateurs/
 
 <footer class="site-footer">
   <p>
-    PRAGA Assurances — Association loi 1901<br>
-    Cotisations des agents généraux d'assurance en activité — contrats PRAGA 100 %, Rente de conjoint survivant et Rente éducation.<br>
-    Assiette plafonnée au plafond RCO en vigueur — cotisation plancher pour les agents en activité à compter du 1er janvier 2027 — sous réserve de modification.
+    PRAGA Assurances · Association loi 1901<br>
+    Cotisations des agents généraux d'assurance en activité : contrats PRAGA 100 %, Rente de conjoint survivant et Rente éducation.<br>
+    Assiette plafonnée au plafond RCO en vigueur, cotisation plancher pour les agents en activité à compter du 1er janvier 2027, sous réserve de modification.
   </p>
 </footer>
 
@@ -366,13 +366,13 @@ function onNominationChange() {
   const anneeCotis = anneeCotisation();
 
   if (anneeNom < anneeCotis) {
-    statutEl.value = 'Agent en activité — commissions brutes';
-    statutEl.title = 'Agent en activité — cotisation calculée sur les commissions brutes';
+    statutEl.value = 'Agent en activité (commissions brutes)';
+    statutEl.title = 'Agent en activité : cotisation calculée sur les commissions brutes';
     commissionsCard.style.display = 'block';
     calc();
   } else {
-    statutEl.value = `Nouvel agent ${anneeNom} — forfait 1ère année`;
-    statutEl.title = `Nouvel agent (nomination ${anneeNom}) — forfait 1ère année d'activité`;
+    statutEl.value = `Nouvel agent ${anneeNom} (forfait 1ère année)`;
+    statutEl.title = `Nouvel agent (nomination ${anneeNom}) : forfait 1ère année d'activité`;
     commissionsCard.style.display = 'none';
     calcNouveau(dateNom, anneeNom);
   }
@@ -444,11 +444,11 @@ function calcNouveau(dateNom, anneeNom) {
 
   noteEl.innerHTML = isProrata
     ? `* Forfait 1ère année d'activité ${anneeNom}, calculé sur la base du plafond annuel de la Sécurité Sociale ${libPASS} et proratisé au jour près (<strong>${joursR} jour${joursR>1?'s':''}</strong> sur ${joursT}, du ${dateNom.toLocaleDateString('fr-FR')} au 31/12/${anneeNom}).`
-    : `* Forfait 1ère année d'activité ${anneeNom}, calculé sur la base du plafond annuel de la Sécurité Sociale ${libPASS} — nomination au 1er janvier, sans proratisation.`;
+    : `* Forfait 1ère année d'activité ${anneeNom}, calculé sur la base du plafond annuel de la Sécurité Sociale ${libPASS}, nomination au 1er janvier, sans proratisation.`;
 
   majRecapAgent([
     ['Date de nomination', dateNom.toLocaleDateString('fr-FR')],
-    ['Statut', `Nouvel agent ${anneeNom} — forfait 1ère année d'activité`],
+    ['Statut', `Nouvel agent ${anneeNom} (forfait 1ère année d'activité)`],
     ['Année de cotisation', anneeNom],
     ['Assiette', `forfait sur le PASS ${anneePASS} (${fmt(plafondSS)})`
       + (isProrata ? `, proratisé ${joursR}/${joursT} jours` : '')],
@@ -531,10 +531,10 @@ function calc() {
   const dateNomStr = document.getElementById('dateNomination').value;
   majRecapAgent([
     ['Date de nomination', dateNomStr ? new Date(dateNomStr + 'T00:00:00').toLocaleDateString('fr-FR') : '—'],
-    ['Statut', 'Agent en activité — cotisation sur les commissions brutes'],
+    ['Statut', 'Agent en activité, cotisation sur les commissions brutes'],
     ['Année de cotisation', annee],
     ['Commissions et rémunérations brutes déclarées', fmt(montant)],
-    ['Assiette retenue', fmt(assiette) + (isCapped ? ` (plafonnée — ${libRCO(data, annee)})` : '')],
+    ['Assiette retenue', fmt(assiette) + (isCapped ? ` (plafonnée, ${libRCO(data, annee)})` : '')],
   ]);
 
   const tbody = document.getElementById('resultRows');
@@ -564,9 +564,9 @@ function calc() {
       `Conformément aux dispositions contractuelles, une cotisation plancher de <strong>${fmt(plancher.montant)}</strong> s'applique aux agents en activité pour ${annee}.<br>` +
       `Calculée sur vos commissions et rémunérations brutes (${fmt(assiette)}), votre cotisation s'élèverait à ${fmt(totalAnnuel)}. ` +
       `Ce montant étant inférieur au plancher, c'est le forfait de <strong>${fmt(plancher.montant)}</strong> qui est appelé pour l'ensemble des trois contrats.</span>`;
-    totalTag.textContent = 'Cotisation plancher — forfait global des 3 contrats';
+    totalTag.textContent = 'Cotisation plancher : forfait global des 3 contrats';
     document.getElementById('totAnnuel').textContent = fmt(plancher.montant);
-    noteEl.textContent = `* Forfait global TTC annuel couvrant les contrats PRAGA 100 %, Rente de conjoint survivant et Rente éducation — cotisation plancher ${annee}.`;
+    noteEl.textContent = `* Forfait global TTC annuel couvrant les contrats PRAGA 100 %, Rente de conjoint survivant et Rente éducation, cotisation plancher ${annee}.`;
     const now0 = new Date().toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' });
     document.getElementById('printDate').textContent = `Simulation réalisée le ${now0}`;
     document.getElementById('printDateFooter').textContent = now0;
@@ -577,7 +577,7 @@ function calc() {
 
   noteEl.textContent = isCapped
     ? `* Cotisations TTC annuelles calculées sur une assiette plafonnée à ${fmt(plafond)} (${libRCO(data, annee)}), le montant déclaré (${fmt(montant)}) étant supérieur à ce plafond.`
-    : `* Cotisations TTC annuelles calculées sur l'intégralité du montant déclaré des commissions et rémunérations brutes (${fmt(montant)}) — barème ${annee}.`;
+    : `* Cotisations TTC annuelles calculées sur l'intégralité du montant déclaré des commissions et rémunérations brutes (${fmt(montant)}), barème ${annee}.`;
 
   const now = new Date().toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' });
   document.getElementById('printDate').textContent = `Simulation réalisée le ${now}`;
