@@ -8,39 +8,36 @@
 <!-- Police Raleway hébergée par PRAGA (dépôt notices-et-simulateurs/fonts) : aucun appel aux serveurs de Google -->
 <link rel="preload" href="https://pragaassurances.github.io/notices-et-simulateurs/fonts/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:'Raleway';font-style:normal;font-weight:100 900;font-display:swap;src:url("https://pragaassurances.github.io/notices-et-simulateurs/fonts/raleway-latin-wght-normal.woff2") format("woff2");}</style>
+<!-- Tarifs : fichier unique partagé par tous les simulateurs (dépôt notices-et-simulateurs/tarifs) -->
+<script src="https://pragaassurances.github.io/notices-et-simulateurs/tarifs/tarifs-praga.js"></script>
 <script>
-// Barème par année — permet d'ajouter facilement les années suivantes.
-// plafondRCO : plafond annuel de l'assiette de cotisation (Régime Complémentaire Obligatoire des agents généraux) — agents en activité.
-//   À compter de 2027 : plafond RCO de l'année N-1 (plafondRCOAnnee = année du plafond retenu).
-// passNouvelAgent : plafond annuel de la Sécurité Sociale (PASS) servant d'assiette au forfait 1ère année des nouveaux agents.
-//   À compter de 2027 : PASS de l'année N-1 (ex. mandat débutant en 2027 → PASS 2026).
-// plancher : cotisation minimale annuelle (forfait global des 3 contrats) des agents en activité, instaurée au 01/01/2027
-//   par le Conseil d'administration = montant moyen des dépenses de santé du collège des actifs de l'année N-2, révisé chaque année.
-// tauxEffectif : taux réellement appliqué à l'assiette (taux contractuel x taux d'appel), utilisé pour le calcul.
-const AG_TARIFS = {
-  2026: {
-    plafondRCO: 625777,
-    plafondRCOAnnee: 2026,
-    passNouvelAgent: { annee: 2026, montant: 48060 },
-    plancher: null,
-    contrats: [
-      { nom: "PRAGA 100 %",                    tauxContractuel: 0.32, tauxAppel: 78,  tauxEffectif: 0.25 },
-      { nom: "Rente de conjoint survivant",   tauxContractuel: 0.11, tauxAppel: 100, tauxEffectif: 0.11 },
-      { nom: "Rente éducation",               tauxContractuel: 0.06, tauxAppel: 100, tauxEffectif: 0.06 },
-    ]
-  },
-  2027: {
-    plafondRCO: 625777,                                   // plafond RCO N-1 = plafond RCO 2026
-    plafondRCOAnnee: 2026,
-    passNouvelAgent: { annee: 2026, montant: 48060 },     // PASS N-1 = PASS 2026
-    plancher: { montant: 450, anneeReference: 2025 },     // dépenses moyennes du collège des actifs 2025
-    contrats: [
-      { nom: "PRAGA 100 %",                    tauxContractuel: 0.32, tauxAppel: 78,  tauxEffectif: 0.25 },
-      { nom: "Rente de conjoint survivant",   tauxContractuel: 0.11, tauxAppel: 100, tauxEffectif: 0.11 },
-      { nom: "Rente éducation",               tauxContractuel: 0.06, tauxAppel: 100, tauxEffectif: 0.06 },
-    ]
-  },
-};
+// Si le fichier de tarifs n'a pas pu être chargé : message clair, aucun calcul
+if (!window.PRAGA_TARIFS) document.addEventListener('DOMContentLoaded', () => {
+  const d = document.createElement('div');
+  d.setAttribute('role', 'alert');
+  d.style.cssText = 'margin:1rem auto;max-width:900px;padding:14px 18px;border-radius:12px;background:#FAEAF2;color:#9E1F5C;border:1px solid #F0C0D8;font-weight:600;line-height:1.5;';
+  d.textContent = "Les tarifs n'ont pas pu être chargés. Merci de recharger la page dans quelques instants ou de contacter PRAGA Assurances.";
+  (document.querySelector('main') || document.body).prepend(d);
+});
+// Barème Agent Général reconstitué à partir du fichier commun :
+// plafond RCO et PASS sont lus dans le référentiel de l'année indiquée (N-1 à compter de 2027).
+const AG_TARIFS = (() => {
+  const T = window.PRAGA_TARIFS, res = {};
+  if (!T || !T.agentGeneral) return res;
+  const ref = T.referentiel || {};
+  Object.keys(T.agentGeneral).forEach(an => {
+    const d = T.agentGeneral[an];
+    const rRCO = ref[d.anneePlafondRCO] || {}, rPASS = ref[d.anneePASS] || {};
+    res[an] = {
+      plafondRCO: rRCO.plafondRCO,
+      plafondRCOAnnee: d.anneePlafondRCO,
+      passNouvelAgent: rPASS.pass ? { annee: d.anneePASS, montant: rPASS.pass } : null,
+      plancher: d.plancher || null,
+      contrats: d.contrats,
+    };
+  });
+  return res;
+})();
 // Tableau de garanties hébergé dans le dossier « documents » du dépôt notices-et-simulateurs
 const PDF_GARANTIES = "https://pragaassurances.github.io/notices-et-simulateurs/documents/Garanties_PRAGA_100.pdf";
 </script>
