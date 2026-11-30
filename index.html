@@ -110,6 +110,24 @@ const PDF_GARANTIES = "https://pragaassurances.github.io/notices-et-simulateurs/
   .result-table tbody tr:hover { background:var(--n50); }
   .result-table tbody td { padding:13px 10px; border-bottom:1px solid var(--n100); vertical-align:middle; text-align:right; white-space:nowrap; }
   .result-table tbody td:first-child { text-align:left; white-space:normal; }
+  @media screen and (max-width:600px){
+    .table-wrap{overflow:visible;}
+    .result-table{min-width:0;}
+    .result-table thead{display:none;}
+    .result-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(min-content,1fr);column-gap:8px;row-gap:8px;padding:14px 0;border-bottom:1px solid var(--n100);}
+    .result-table tbody tr:hover{background:none;}
+    .result-table tbody td{padding:0;border:0;text-align:left;white-space:normal;}
+    .result-table tbody td:first-child{grid-column:1 / 3;grid-row:1;align-self:center;}
+    .result-table tbody td.td-amt{grid-column:3;grid-row:1;align-self:center;text-align:right;font-size:1rem;white-space:nowrap;}
+    .result-table tbody td.td-amt .td-ann{white-space:normal;font-weight:500;}
+    .result-table tbody td.td-rate{grid-row:2;background:var(--n50);border-radius:8px;padding:6px 8px;font-size:0.85rem;white-space:nowrap;}
+    .result-table tbody td.td-rate::before{content:attr(data-label);display:block;font-size:0.6rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--n500);margin-bottom:2px;}
+  }
+  @media screen and (max-width:380px){
+    .result-table tbody tr{column-gap:6px;}
+    .result-table tbody td.td-rate{padding:6px;font-size:0.8rem;}
+    .result-table tbody td.td-rate::before{font-size:0.55rem;letter-spacing:0.03em;}
+  }
   .td-name { font-size:0.9rem; font-weight:600; color:var(--n900); }
   .td-meta { font-size:0.775rem; color:var(--n500); margin-top:2px; }
   .td-rate { font-size:0.875rem; color:var(--n700); font-weight:500; }
@@ -418,9 +436,9 @@ function calcNouveau(dateNom, anneeNom) {
     const annCell = isProrata ? `<div class="td-ann">${fmt(cotisationPleine)} / année pleine</div>` : '';
     tr.innerHTML = `
       <td><div class="td-name">${c.nom}</div></td>
-      <td class="td-rate">${fmtPct(c.tauxContractuel)}</td>
-      <td class="td-rate">${fmtPct(c.tauxAppel)}</td>
-      <td class="td-rate">${fmtPct(c.tauxEffectif)}</td>
+      <td class="td-rate" data-label="Contractuel">${fmtPct(c.tauxContractuel)}</td>
+      <td class="td-rate" data-label="Appel">${fmtPct(c.tauxAppel)}</td>
+      <td class="td-rate" data-label="Effectif">${fmtPct(c.tauxEffectif)}</td>
       <td class="td-amt">${fmt(cotisation)}${annCell}</td>`;
     tbody.appendChild(tr);
   });
@@ -532,9 +550,9 @@ function calc() {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><div class="td-name">${c.nom}</div></td>
-      <td class="td-rate">${fmtPct(c.tauxContractuel)}</td>
-      <td class="td-rate">${fmtPct(c.tauxAppel)}</td>
-      <td class="td-rate">${fmtPct(c.tauxEffectif)}</td>
+      <td class="td-rate" data-label="Contractuel">${fmtPct(c.tauxContractuel)}</td>
+      <td class="td-rate" data-label="Appel">${fmtPct(c.tauxAppel)}</td>
+      <td class="td-rate" data-label="Effectif">${fmtPct(c.tauxEffectif)}</td>
       <td class="td-amt">${fmt(cotisation)}</td>`;
     tbody.appendChild(tr);
   });
